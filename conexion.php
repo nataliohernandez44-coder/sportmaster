@@ -1,11 +1,12 @@
 <?php
-$servername = "localhost:3307";
-$database = "sportmaster_db";
-$username = "root";
-$password = "";
+$host     = getenv('MYSQLHOST') ?: ($_ENV['MYSQLHOST'] ?? 'localhost');
+$port     = (int)(getenv('MYSQLPORT') ?: ($_ENV['MYSQLPORT'] ?? 3307));
+$database = getenv('MYSQL_DATABASE') ?: (getenv('MYSQLDATABASE') ?: ($_ENV['MYSQL_DATABASE'] ?? ($_ENV['MYSQLDATABASE'] ?? 'sportmaster_db')));
+$username = getenv('MYSQLUSER') ?: ($_ENV['MYSQLUSER'] ?? 'root');
+$password = getenv('MYSQLPASSWORD') ?: ($_ENV['MYSQLPASSWORD'] ?? '');
 
-// Crear conexión
-$conn = mysqli_connect($servername, $username, $password, $database);
+// Crear conexión (en mysqli_connect el puerto va como 5to argumento)
+$conn = mysqli_connect($host, $username, $password, $database, $port);
 
 // Verificar conexión
 if (!$conn) {
