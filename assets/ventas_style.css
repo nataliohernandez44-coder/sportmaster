@@ -1,0 +1,58 @@
+/*
+   ventas_style.css - Estilos específicos del Punto de Venta (POS)
+   Integrado al diseño deportivo SportMaster.
+*/
+
+.pos-total {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--sm-primary);
+    line-height: 1;
+}
+
+.pos-scan {
+    font-size: 1.05rem;
+    padding: .7rem .95rem;
+}
+
+.pay-tabs .nav-link {
+    color: #334155;
+    font-weight: 600;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    margin-right: .4rem;
+}
+
+.pay-tabs .nav-link.active {
+    background: var(--sm-grad) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+}
+
+#billetes .btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 600;
+}
+
+#billetes .btn:hover {
+    background: #fff7ed;
+    border-color: var(--sm-primary);
+}
+
+.net-status.idle {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.net-status.ok {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.net-status.bad {
+    background: #fee2e2;
+    color: #b91c1c;
+}
