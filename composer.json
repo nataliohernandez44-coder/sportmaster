@@ -1,0 +1,9 @@
+{
+    "name": "sportmaster/app",
+    "description": "SportMaster POS y tienda deportiva",
+    "require": {
+        "php": "^8.2",
+        "ext-mysqli": "*",
+        "ext-mbstring": "*"
+    }
+}
