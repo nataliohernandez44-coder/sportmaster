@@ -211,7 +211,7 @@ try {
         "INSERT INTO devolucion (folio, id_venta, id_usuario, fecha_devolucion, motivo, total_devolucion, estado_solicitud, destino_stock, revisado_por, fecha_revision)
          VALUES (?, ?, ?, ?, ?, ?, 'Autorizada', ?, ?, ?)"
     );
-    mysqli_stmt_bind_param($stDev, "siissdssis", $folio, $id_venta, $idPersonal, $fecha, $motivo, $totalDev, $destino, $idPersonal, $fecha);
+    mysqli_stmt_bind_param($stDev, "siissdsis", $folio, $id_venta, $idPersonal, $fecha, $motivo, $totalDev, $destino, $idPersonal, $fecha);
     mysqli_stmt_execute($stDev);
     $id_devol = mysqli_insert_id($conn);
     mysqli_stmt_close($stDev);
