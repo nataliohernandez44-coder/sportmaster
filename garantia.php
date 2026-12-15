@@ -12,6 +12,10 @@ if (!tiene_rol('Administrador', 'Empleado')) {
     echo "<div class='alert alert-danger'>Acceso denegado.</div>";
     return;
 }
+$puedeResolver = tiene_rol('Administrador') && file_exists(__DIR__ . '/resolver_garantia.php');
+
+$msgOk  = isset($_GET['msg']) ? trim($_GET['msg']) : (isset($_GET['exito']) ? 'Operación completada.' : '');
+$msgErr = isset($_GET['err']) ? trim($_GET['err']) : '';
 
 // Búsqueda de venta
 $venta = null;
@@ -41,8 +45,17 @@ if ($resGar) mysqli_free_result($resGar);
 <div class="sm-card p-4 mb-4">
     <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock text-warning"></i> Registro de Garantía</h5>
 
-    <?php if (isset($_GET['exito'])): ?>
-        <div class="alert alert-success">Operación completada.</div>
+    <?php if ($msgOk !== ''): ?>
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill"></i> <?= e($msgOk) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <?php endif; ?>
+    <?php if ($msgErr !== ''): ?>
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle-fill"></i> <?= e($msgErr) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     <?php endif; ?>
 
     <?php if (!$venta): ?>
@@ -114,14 +127,14 @@ if ($resGar) mysqli_free_result($resGar);
                     <th>Compra / Vigencia</th>
                     <th>Motivo</th>
                     <th>Estado</th>
-                    <?php if (file_exists(__DIR__ . '/resolver_garantia.php')) { ?>
+                    <?php if ($puedeResolver): ?>
                         <th class="text-end">Resolución</th>
-                    <?php } ?>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
                 <?php if (!$garantias): ?>
-                    <tr><td colspan="7" class="text-center text-secondary py-4">No hay garantías registradas.</td></tr>
+                    <tr><td colspan="<?= $puedeResolver ? 7 : 6 ?>" class="text-center text-secondary py-4">No hay garantías registradas.</td></tr>
                 <?php else: foreach ($garantias as $g):
                     $vigente = strtotime($g['fecha_vigencia']) >= time();
                     $est = $g['estado'] ?? 'Pendiente';
@@ -138,7 +151,7 @@ if ($resGar) mysqli_free_result($resGar);
                         </td>
                         <td class="small"><?= e($g['motivo']) ?></td>
                         <td><span class="badge-soft <?= $cls ?>"><?= e($est) ?></span></td>
-                        <?php if (file_exists(__DIR__ . '/resolver_garantia.php')) { ?>
+                        <?php if ($puedeResolver): ?>
                         <td class="text-end">
                             <?php if ($est === 'Pendiente'): ?>
                                 <form method="POST" action="resolver_garantia.php" class="d-inline-flex gap-1">
@@ -154,7 +167,7 @@ if ($resGar) mysqli_free_result($resGar);
                                 <span class="text-secondary small">Resuelta</span>
                             <?php endif; ?>
                         </td>
-                        <?php } ?>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; endif; ?>
             </tbody>
