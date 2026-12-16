@@ -279,7 +279,17 @@ if ($registrosDev) {
 <div class="sm-card">
     <div class="sm-card-header flex-wrap gap-2">
         <h5><i class="bi bi-arrow-counterclockwise"></i> Solicitudes y devoluciones registradas <span class="badge-soft info ms-1"><?= count($registrosDev) ?></span></h5>
-        <input type="search" class="form-control form-control-sm" style="max-width:240px" placeholder="Filtrar registro..." data-search="tabla-devoluciones">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <input type="search" class="form-control form-control-sm" style="max-width:240px" placeholder="Filtrar registro..." data-search="tabla-devoluciones">
+            <?php if (tiene_rol('Administrador')) { ?>
+                <a href="exportar_pdf.php?tipo=devoluciones" target="_blank" class="btn btn-sm btn-outline-danger" title="Exportar devoluciones a PDF">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                </a>
+                <a href="exportar_excel.php?tipo=devoluciones" class="btn btn-sm btn-outline-success" title="Exportar devoluciones a Excel">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+            <?php } ?>
+        </div>
     </div>
 
     <div class="table-responsive">

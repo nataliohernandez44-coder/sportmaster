@@ -60,7 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['form_tipo'])) {
     $tipo = $_POST['form_tipo'];
 
     // 1. Registro de Productos (Administrador / Empleado)
-    if ($tipo == 'producto' && tiene_rol('Administrador')) {
+    if ($tipo == 'producto' && tiene_rol('Administrador', 'Empleado')) {
         asegurar_columna_categoria($conn);
         $cod    = trim($_POST['cod_barras']);
         $nom    = trim($_POST['nombre_producto']);

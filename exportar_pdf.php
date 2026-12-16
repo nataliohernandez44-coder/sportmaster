@@ -3,17 +3,18 @@
  * exportar_pdf.php - Exportación a PDF (vista de impresión / Guardar como PDF)
  * Exclusivo para el rol Administrador.
  * Parámetros GET:
- *   tipo  = reportes | ventas | productos | empleados | usuarios | todo
+ *   tipo  = reportes | ventas | productos | empleados | usuarios | garantias | devoluciones | todo
  *   desde = YYYY-MM-DD (opcional)
  *   hasta = YYYY-MM-DD (opcional)
  *   cat   = categoría (opcional para productos)
  */
 require_once __DIR__ . "/auth.php";
 require_once __DIR__ . "/categorias_lib.php";
+require_once __DIR__ . "/exportar_lib.php";
 requiere_rol(['Administrador']);
 asegurar_columna_categoria($conn);
 
-$tipoValidos = ['reportes', 'ventas', 'productos', 'empleados', 'usuarios', 'todo'];
+$tipoValidos = ['reportes', 'ventas', 'productos', 'empleados', 'usuarios', 'garantias', 'devoluciones', 'todo'];
 $tipo = $_GET['tipo'] ?? 'reportes';
 if (!in_array($tipo, $tipoValidos, true)) {
     $tipo = 'reportes';
@@ -31,15 +32,19 @@ $titulosTipo = [
     'reportes'  => 'Reporte de Ventas y Finanzas',
     'ventas'    => 'Listado de Ventas',
     'productos' => 'Catálogo e Inventario de Productos',
-    'empleados' => 'Directorio de Empleados',
-    'usuarios'  => 'Directorio de Usuarios / Clientes',
-    'todo'      => 'Reporte General Completo (Todo)',
+    'empleados'    => 'Directorio de Empleados',
+    'usuarios'     => 'Directorio de Usuarios / Clientes',
+    'garantias'    => 'Reporte de Garantías Registradas',
+    'devoluciones' => 'Reporte de Devoluciones Registradas',
+    'todo'         => 'Reporte General Completo (Todo)',
 ];
 
-$incluirVentas    = in_array($tipo, ['reportes', 'ventas', 'todo'], true);
-$incluirProductos = in_array($tipo, ['productos', 'todo'], true);
-$incluirEmpleados = in_array($tipo, ['empleados', 'todo'], true);
-$incluirUsuarios  = in_array($tipo, ['usuarios', 'todo'], true);
+$incluirVentas       = in_array($tipo, ['reportes', 'ventas', 'todo'], true);
+$incluirProductos    = in_array($tipo, ['productos', 'todo'], true);
+$incluirEmpleados    = in_array($tipo, ['empleados', 'todo'], true);
+$incluirUsuarios     = in_array($tipo, ['usuarios', 'todo'], true);
+$incluirGarantias    = in_array($tipo, ['garantias', 'todo'], true);
+$incluirDevoluciones = in_array($tipo, ['devoluciones', 'todo'], true);
 
 $resumen = ['n' => 0, 'total' => 0, 'recargos' => 0];
 $ganancia = 0;
@@ -87,6 +92,9 @@ if ($incluirUsuarios) {
     $usuarios = $r ? mysqli_fetch_all($r, MYSQLI_ASSOC) : [];
     if ($r) mysqli_free_result($r);
 }
+
+$garantias = $incluirGarantias ? obtener_garantias_export($conn) : [];
+$devoluciones = $incluirDevoluciones ? obtener_devoluciones_export($conn) : [];
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -236,6 +244,86 @@ if ($incluirUsuarios) {
                             <td><?= e($uRow['telefono']) ?></td>
                             <td><?= e($uRow['correo']) ?></td>
                             <td><?= e($uRow['estado_cuenta']) ?></td>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
+        <?php } ?>
+
+        <?php if ($incluirGarantias) { ?>
+            <div class="pdf-section-title">Garantías Registradas (<?= count($garantias) ?>)</div>
+            <table class="table table-bordered table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Folio</th>
+                        <th>Venta / Cliente</th>
+                        <th>Producto</th>
+                        <th>Fecha de Compra</th>
+                        <th>Vigencia</th>
+                        <th>Motivo</th>
+                        <th>Estado</th>
+                        <th>Resolución</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (!$garantias) { ?>
+                        <tr><td colspan="8" class="text-center text-secondary">Sin garantías registradas.</td></tr>
+                    <?php } foreach ($garantias as $g) { ?>
+                        <tr>
+                            <td><code><?= e($g['folio']) ?></code></td>
+                            <td>
+                                <code><?= e($g['folio_venta']) ?></code>
+                                <div class="small text-secondary"><?= e($g['cliente_nombre']) ?></div>
+                            </td>
+                            <td><?= e($g['producto_mostrar']) ?></td>
+                            <td><?= date('d/m/Y', strtotime($g['fecha_compra'])) ?></td>
+                            <td>
+                                <div><?= date('d/m/Y', strtotime($g['fecha_vigencia'])) ?></div>
+                                <small class="text-secondary"><?= e($g['vigencia_estado']) ?></small>
+                            </td>
+                            <td><?= e($g['motivo']) ?></td>
+                            <td><?= e($g['estado_mostrar']) ?></td>
+                            <td><?= e($g['resolucion_mostrar']) ?></td>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
+        <?php } ?>
+
+        <?php if ($incluirDevoluciones) { ?>
+            <div class="pdf-section-title">Solicitudes y Devoluciones Registradas (<?= count($devoluciones) ?>)</div>
+            <table class="table table-bordered table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Fecha y Hora</th>
+                        <th>Venta / Cliente</th>
+                        <th>Producto(s) devuelto(s)</th>
+                        <th>Motivo</th>
+                        <th>Autorización</th>
+                        <th>Destino</th>
+                        <th>Resolución / Acción</th>
+                        <th class="text-end">Reembolsado</th>
+                        <th class="text-end">Total Ticket</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (!$devoluciones) { ?>
+                        <tr><td colspan="9" class="text-center text-secondary">Sin solicitudes ni devoluciones registradas.</td></tr>
+                    <?php } foreach ($devoluciones as $reg) { ?>
+                        <tr>
+                            <td><?= date('d/m/Y H:i', strtotime($reg['fecha_reg'])) ?></td>
+                            <td>
+                                <div><code><?= e($reg['folio_venta']) ?></code></div>
+                                <div class="small text-secondary"><?= e($reg['cliente_nombre']) ?></div>
+                                <div class="small text-muted"><?= (int)$reg['total_piezas'] ?> <?= (int)$reg['total_piezas'] === 1 ? 'artículo' : 'artículos' ?></div>
+                            </td>
+                            <td><?= e($reg['productos_texto']) ?></td>
+                            <td><?= e($reg['motivo'] ?? '') ?></td>
+                            <td><?= e($reg['estado_autorizacion']) ?></td>
+                            <td><?= e($reg['destino_texto']) ?></td>
+                            <td><?= e($reg['resolucion_texto']) ?></td>
+                            <td class="text-end">$<?= number_format((float)$reg['monto_reembolsado'], 2) ?></td>
+                            <td class="text-end fw-semibold">$<?= number_format((float)$reg['total_ticket'], 2) ?></td>
                         </tr>
                     <?php } ?>
                 </tbody>

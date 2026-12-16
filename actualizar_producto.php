@@ -1,9 +1,9 @@
 <?php
-/** actualizar_producto.php - POST JSON. Edita un producto (solo Administrador). */
+/** actualizar_producto.php - POST JSON. Edita un producto (Administrador / Empleado). */
 define('ENDPOINT_JSON', true);
 require_once __DIR__ . "/auth.php";
 require_once __DIR__ . "/categorias_lib.php";
-requiere_rol(['Administrador']);
+requiere_rol(['Administrador', 'Empleado']);
 asegurar_columna_categoria($conn);
 
 $d = leer_json();

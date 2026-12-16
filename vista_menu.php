@@ -174,7 +174,7 @@ $catActual = trim($_GET['cat'] ?? '');
 <main class="container-fluid px-lg-4 py-4">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <h1 class="h3 fw-extrabold m-0 sm-page-title"><?= e($titulos[$seccion] ?? 'SportMaster') ?></h1>
-        <?php if (tiene_rol('Administrador') && in_array($seccion, ['inicio', 'reportes', 'productos', 'empleados', 'usuarios'], true)) {
+        <?php if (tiene_rol('Administrador') && in_array($seccion, ['inicio', 'reportes', 'productos', 'empleados', 'usuarios', 'garantias', 'devoluciones'], true)) {
             $tipoExport = $seccion === 'inicio' ? 'todo' : $seccion; ?>
             <div class="d-none d-sm-inline-flex align-items-center gap-2">
                 <a href="exportar_pdf.php?tipo=<?= e($tipoExport) ?>" target="_blank" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1">
@@ -219,14 +219,10 @@ $catActual = trim($_GET['cat'] ?? '');
                 echo '</div></div>';
                 break;
             case 'productos':
-                if (tiene_rol('Administrador')) {
+                if (tiene_rol('Administrador', 'Empleado')) {
                     echo '<div class="row g-4"><div class="col-xl-4">';
                     include("productos.php");
                     echo '</div><div class="col-xl-8">';
-                    include("inventario.php");
-                    echo '</div></div>';
-                } elseif (tiene_rol('Empleado')) {
-                    echo '<div class="row g-4"><div class="col-12">';
                     include("inventario.php");
                     echo '</div></div>';
                 } else {

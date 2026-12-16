@@ -2,11 +2,11 @@
 /**
  * inventario.php - Tabla de productos con permisos por rol:
  *   Administrador: agregar a venta + editar + eliminar + exportar PDF/Excel
- *   Empleado     : agregar a venta + lectura (sin edición ni eliminación)
+ *   Empleado     : agregar + editar productos (sin eliminar)
  *   Usuario      : catálogo gestionado en catalogo.php
  */
 asegurar_columna_categoria($conn);
-$puede_editar   = tiene_rol('Administrador');
+$puede_editar   = tiene_rol('Administrador', 'Empleado');
 $puede_eliminar = tiene_rol('Administrador');
 $puede_vender   = tiene_rol('Administrador');
 $catFiltro      = trim($_GET['cat'] ?? '');
