@@ -114,18 +114,8 @@ if ($resGar) mysqli_free_result($resGar);
 </div>
 
 <div class="sm-card">
-    <div class="sm-card-header flex-wrap gap-2">
+    <div class="sm-card-header">
         <h5><i class="bi bi-card-checklist"></i> Garantías registradas <span class="badge-soft info ms-1"><?= count($garantias) ?></span></h5>
-        <?php if (tiene_rol('Administrador')): ?>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <a href="exportar_pdf.php?tipo=garantias" target="_blank" class="btn btn-sm btn-outline-danger" title="Exportar garantías a PDF">
-                    <i class="bi bi-file-earmark-pdf"></i> PDF
-                </a>
-                <a href="exportar_excel.php?tipo=garantias" class="btn btn-sm btn-outline-success" title="Exportar garantías a Excel">
-                    <i class="bi bi-file-earmark-excel"></i> Excel
-                </a>
-            </div>
-        <?php endif; ?>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
